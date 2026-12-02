@@ -12,8 +12,10 @@ const links = [
   { label: 'CV bilingual', to: '/admin/resume', icon: 'i-lucide-file-text' }
 ]
 const route = useRoute()
+const demo = useRuntimeConfig().public.demo
 const logoutError = ref('')
 async function logout() {
+  if (demo) return navigateTo('/admin/login')
   const result = await authClient.signOut()
   if (result.error) {
     logoutError.value = 'Logout gagal. Coba kembali.'
@@ -62,7 +64,7 @@ async function logout() {
           class="text-left text-xs text-accent"
           @click="logout"
         >
-          Keluar dari akun
+          {{ demo ? 'Keluar dari demo' : 'Keluar dari akun' }}
         </button>
         <p
           v-if="logoutError"

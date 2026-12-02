@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'admin', middleware: 'owner' })
-const { data, error, refresh } = await useFetch<{ data: { projects: number, drafts: number, experiences: number, skills: number, media: number } }>('/api/admin/overview')
+const { data, error, refresh } = await useFetch<{ data: { projects: number, drafts: number, experiences: number, skills: number, media: number } }>('/api/admin/overview', { $fetch: usePortfolioRequest() })
 const counts = computed(() => data.value?.data)
 const cards = computed(() => [
   { label: 'Proyek', value: counts.value?.projects ?? 0, to: '/admin/projects', icon: 'i-lucide-folder' },

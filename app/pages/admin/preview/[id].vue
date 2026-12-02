@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { demoFileUrl } from '~/utils/demoClient'
+
 definePageMeta({ layout: 'admin', middleware: 'owner' })
 const route = useRoute()
+const demo = useRuntimeConfig().public.demo
 const language = ref<'id' | 'en'>('id')
 interface Preview {
   status: string
@@ -8,7 +11,7 @@ interface Preview {
   translations: { locale: string, title: string, summary: string, role: string, outcome: string }[]
   images: { mediaId: string, altId: string, altEn: string }[]
 }
-const { data, error } = await useFetch<{ data: Preview }>(() => '/api/admin/projects/' + route.params.id)
+const { data, error } = await useFetch<{ data: Preview }>(() => '/api/admin/projects/' + route.params.id, { $fetch: usePortfolioRequest() })
 const project = computed(() => data.value?.data)
 const translation = computed(() => project.value?.translations.find(item => item.locale === language.value))
 </script>
@@ -46,7 +49,7 @@ const translation = computed(() => project.value?.translations.find(item => item
       <img
         v-for="image in project?.images"
         :key="image.mediaId"
-        :src="'/api/admin/media/' + image.mediaId + '/file'"
+        :src="demo ? demoFileUrl(image.mediaId) : '/api/admin/media/' + image.mediaId + '/file'"
         :alt="language === 'id' ? image.altId : image.altEn"
         class="w-full rounded-xl border border-line object-cover"
       >

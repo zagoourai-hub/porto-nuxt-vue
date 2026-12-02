@@ -4,7 +4,7 @@ import type { PublicProject } from '~~/shared/publicTypes'
 definePageMeta({ validate: route => route.params.locale === 'id' || route.params.locale === 'en' })
 const { locale, text } = usePortfolioLocale()
 const page = ref(1)
-const { data, error } = await useFetch<{ data: PublicProject[], meta: { total: number } }>('/api/public/projects', { query: { locale, page, pageSize: 12 } })
+const { data, error } = await useFetch<{ data: PublicProject[], meta: { total: number } }>('/api/public/projects', { $fetch: usePortfolioRequest(), query: { locale, page, pageSize: 12 } })
 const projects = computed(() => data.value?.data ?? [])
 const total = computed(() => data.value?.meta.total ?? 0)
 watch(locale, () => {

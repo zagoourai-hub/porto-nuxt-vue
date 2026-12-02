@@ -1,15 +1,21 @@
 import { createRequire } from 'node:module'
 
-const adapterRequire = createRequire(import.meta.resolve('@prisma/adapter-libsql'))
-const clientRequire = createRequire(adapterRequire.resolve('@libsql/client'))
-const sqliteRequire = createRequire(clientRequire.resolve('libsql'))
-const { currentTarget } = sqliteRequire('@neon-rs/load') as { currentTarget: () => string }
+const demo = process.env.NUXT_PUBLIC_DEMO === 'true'
+const traceInclude: string[] = []
+if (!demo) {
+  const adapterRequire = createRequire(import.meta.resolve('@prisma/adapter-libsql'))
+  const clientRequire = createRequire(adapterRequire.resolve('@libsql/client'))
+  const sqliteRequire = createRequire(clientRequire.resolve('libsql'))
+  const { currentTarget } = sqliteRequire('@neon-rs/load') as { currentTarget: () => string }
+  traceInclude.push(sqliteRequire.resolve('@libsql/' + currentTarget()))
+}
 
 export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui'
   ],
+  ssr: !demo,
 
   devtools: {
     enabled: false
@@ -22,8 +28,9 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    public: { siteUrl: process.env.BETTER_AUTH_URL || 'http://localhost:3000' }
+    public: { demo, siteUrl: process.env.NUXT_PUBLIC_SITE_URL || process.env.BETTER_AUTH_URL || 'http://localhost:3000' }
   },
+  serverDir: demo ? 'demo-server' : 'server',
 
   compatibilityDate: '2026-06-30',
 
@@ -42,7 +49,7 @@ export default defineNuxtConfig({
     },
     externals: {
       // Native bindings are selected dynamically and need explicit tracing in the server bundle.
-      traceInclude: [sqliteRequire.resolve('@libsql/' + currentTarget())]
+      traceInclude
     }
   },
 

@@ -2,6 +2,8 @@
 
 Aplikasi Nuxt untuk portfolio publik berbahasa Indonesia dan Inggris serta dashboard privat satu pemilik. Konten, sesi, dan status publikasi disimpan di SQLite melalui Prisma; autentikasi menggunakan Better Auth. Gambar dan CV disimpan sebagai file privat pada filesystem server.
 
+![Tampilan halaman portfolio dalam mode demo](portfolio-demo-full.png)
+
 ## Menjalankan secara lokal
 
 Prasyarat: Node.js 24 atau lebih baru yang didukung dependency, pnpm 12.15.0, dan akses tulis ke direktori project. Jalankan audit dependency sesuai `AGENTS.md` sebelum memasang atau menjalankan package.
@@ -22,6 +24,25 @@ Jika password hilang, hentikan server dan jalankan `pnpm owner:reset` di termina
 Halaman publik tersedia pada `/id` dan `/en`. Konten awal kosong sampai pemilik mengisi kedua bahasa, mengunggah media yang diperlukan, menyimpan draft, lalu memublikasikannya. Konten published harus di-unpublish sebelum diedit; selama itu konten tersebut tidak tersedia untuk publik. Skill langsung tampil setelah disimpan.
 
 Untuk mengisi database lokal yang masih kosong dengan data pratinjau bilingual, jalankan `pnpm seed:demo`. Data profil, kontak, pengalaman, proyek, dan CV yang dihasilkan hanya contoh dan harus diganti sebelum rilis. Seed menolak database yang sudah berisi konten atau media dan hanya menggunakan `.data/portfolio.db` serta `.data/media`.
+
+## Demo browser untuk Vercel
+
+Jalankan `pnpm dev:demo` untuk mencoba portfolio dan dashboard dengan dummy data tanpa database, akun, atau konfigurasi `.env`. Buka `/id`, `/en`, atau `/admin`. Halaman `/admin/login` menyediakan tombol masuk demo tanpa password.
+
+Mode demo memakai formulir dashboard yang sama: edit profil/kontak, proyek, pengalaman, skill, media, dan CV bilingual. Unpublish konten sebelum mengedit, simpan draft, kemudian publikasikan untuk menampilkannya di portfolio pada browser yang sama. Data tersimpan pada key `portfolio-demo-v1` di `localStorage`; setiap browser/origin memiliki salinan sendiri. Tombol **Reset demo** mengembalikan data contoh setelah konfirmasi. Data yang rusak atau penyimpanan yang penuh menampilkan pesan kegagalan dan tidak menimpa data sebelumnya.
+
+Upload JPEG, PNG, WebP, dan PDF dibatasi **1 MB per file** pada mode demo. File disimpan di browser, tanpa dikirim ke server. Kapasitas total mengikuti kuota browser; jangan gunakan data pribadi. Menghapus penyimpanan situs akan menghapus perubahan demo. Perubahan simultan dari beberapa tab tidak dijamin atomik; gunakan satu tab dashboard saat mengedit.
+
+Untuk Vercel, import repository ini dengan preset **Nuxt**, gunakan Node.js 24, dan biarkan konfigurasi [vercel.json](vercel.json) menjalankan:
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm generate:demo
+```
+
+Output adalah `.output/public`, dengan rewrite untuk membuka langsung route dashboard dan detail proyek. Tidak diperlukan `DATABASE_URL`, `BETTER_AUTH_SECRET`, atau akun pemilik. Opsional: isi `NUXT_PUBLIC_SITE_URL` dengan URL demo untuk metadata. Script demo menetapkan `NUXT_PUBLIC_DEMO=true` saat build dan menonaktifkan SSR serta route backend; hasil hosting hanya aplikasi statis. Konten dirender di browser sehingga mode ini ditujukan untuk showcase, bukan SEO atau dashboard produksi.
+
+`pnpm dev` dan `pnpm build` tetap memakai backend existing selama `NUXT_PUBLIC_DEMO` tidak diaktifkan. Konfigurasi Vercel yang disertakan khusus untuk demo. Validasi logika demo: `pnpm test:demo`.
 
 ## Menjalankan dengan Docker
 

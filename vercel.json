@@ -1,0 +1,6 @@
+{
+  "buildCommand": "pnpm generate:demo",
+  "outputDirectory": ".output/public",
+  "installCommand": "pnpm install --frozen-lockfile --ignore-scripts",
+  "rewrites": [{ "source": "/((?!_nuxt/|demo/|favicon\\.svg|robots\\.txt).*)", "destination": "/index.html" }]
+}

@@ -7,6 +7,7 @@ const email = ref('')
 const password = ref('')
 const pending = ref(false)
 const error = ref('')
+const demo = useRuntimeConfig().public.demo
 
 async function login() {
   pending.value = true
@@ -42,9 +43,19 @@ async function login() {
         Selamat kembali.
       </h1>
       <p class="mt-3 text-sm leading-relaxed text-muted">
-        Masuk untuk memperbarui karya dan cerita profesional Anda.
+        {{ demo ? 'Coba dashboard dengan data contoh tanpa akun. Perubahan hanya tersimpan di browser Anda.' : 'Masuk untuk memperbarui karya dan cerita profesional Anda.' }}
       </p>
+      <UButton
+        v-if="demo"
+        to="/admin"
+        class="mt-8"
+        block
+        size="lg"
+      >
+        Masuk demo tanpa password
+      </UButton>
       <form
+        v-else
         class="mt-8 grid gap-5"
         @submit.prevent="login"
       >

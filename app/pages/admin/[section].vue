@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { apiError } from '~/utils/apiError'
 import { confirmDiscardChanges } from '~/utils/unsavedChanges'
+import { demoFileUrl } from '~/utils/demoClient'
 
 definePageMeta({ layout: 'admin', middleware: 'owner', validate: route => ['profile', 'projects', 'experiences', 'skills', 'media', 'resume'].includes(String(route.params.section)) })
 type Translation = { locale?: string, title: string, role: string, summary: string, photoAlt: string, outcome: string, description: string }
@@ -27,7 +28,8 @@ interface Row {
 }
 interface Media { id: string, kind: 'IMAGE' | 'PDF', state: string, byteSize: number, _count?: { images: number, profiles: number, resumes: number } }
 const route = useRoute()
-const request = useRequestFetch()
+const request = usePortfolioRequest()
+const demo = useRuntimeConfig().public.demo
 const section = computed(() => String(route.params.section))
 const titles: Record<string, string> = { profile: 'Profil & kontak', projects: 'Proyek', experiences: 'Pengalaman', skills: 'Skill', media: 'Media', resume: 'CV bilingual' }
 const singleton = computed(() => ['profile', 'resume'].includes(section.value))
@@ -277,10 +279,10 @@ try {
       class="mb-7 rounded-xl border border-line bg-surface p-6"
     >
       <h2 class="text-lg font-semibold">
-        Upload media privat
+        {{ demo ? 'Upload media demo' : 'Upload media privat' }}
       </h2>
       <p class="mt-2 text-sm text-muted">
-        JPEG, PNG, WebP ≤ 5 MB; PDF ≤ 10 MB. File baru menjadi publik setelah konten yang menggunakannya dipublikasikan.
+        {{ demo ? 'JPEG, PNG, WebP atau PDF maksimal 1 MB per file. File hanya disimpan di browser; kapasitas localStorage terbatas.' : 'JPEG, PNG, WebP ≤ 5 MB; PDF ≤ 10 MB. File baru menjadi publik setelah konten yang menggunakannya dipublikasikan.' }}
       </p>
       <form
         class="mt-5 flex flex-wrap items-end gap-4"
@@ -342,7 +344,7 @@ try {
             Buka
           </UButton><UButton
             v-if="section === 'media'"
-            :to="'/api/admin/media/' + row.id + '/file'"
+            :to="demo ? demoFileUrl(row.id) : '/api/admin/media/' + row.id + '/file'"
             target="_blank"
             color="neutral"
             variant="outline"

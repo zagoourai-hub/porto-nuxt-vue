@@ -4,10 +4,10 @@ import type { PublicProject, PublicProjectDetail } from '~~/shared/publicTypes'
 definePageMeta({ validate: route => route.params.locale === 'id' || route.params.locale === 'en' })
 const route = useRoute()
 const { locale, text } = usePortfolioLocale()
-const { data, error } = await useFetch<{ data: PublicProjectDetail }>(() => '/api/public/projects/' + route.params.slug, { query: { locale } })
+const { data, error } = await useFetch<{ data: PublicProjectDetail }>(() => '/api/public/projects/' + route.params.slug, { $fetch: usePortfolioRequest(), query: { locale } })
 if (error.value) throw createError({ statusCode: error.value.statusCode === 404 ? 404 : 503, statusMessage: error.value.statusCode === 404 ? 'Project not found' : 'Service unavailable' })
 const project = computed(() => data.value?.data)
-const { data: listing } = await useFetch<{ data: PublicProject[] }>('/api/public/projects', { query: { locale, pageSize: 100 } })
+const { data: listing } = await useFetch<{ data: PublicProject[] }>('/api/public/projects', { $fetch: usePortfolioRequest(), query: { locale, pageSize: 100 } })
 const nextProject = computed(() => {
   const items = listing.value?.data ?? []
   return items.length > 1 ? items[(items.findIndex(item => item.slug === route.params.slug) + 1) % items.length] : undefined

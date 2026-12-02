@@ -4,6 +4,7 @@ import { messages } from '~/data/portfolio'
 
 const props = defineProps<{ error: NuxtError }>()
 const route = useRoute()
+const demo = useRuntimeConfig().public.demo
 const locale = computed(() => route.path.startsWith('/en') ? 'en' : 'id')
 const text = computed(() => messages[locale.value])
 useHead(() => ({ htmlAttrs: { lang: locale.value, class: 'scheme-dark bg-page font-sans' } }))
@@ -11,6 +12,7 @@ useHead(() => ({ htmlAttrs: { lang: locale.value, class: 'scheme-dark bg-page fo
 
 <template>
   <div class="flex min-h-screen flex-col items-center justify-center gap-5 p-[30px] text-center [&>.iconify]:text-[60px] [&>.iconify]:text-accent [&>h1]:text-[clamp(30px,5vw,55px)] [&>h1]:font-bold [&>p]:text-muted bg-page text-ink">
+    <DemoBanner v-if="demo" />
     <UIcon name="i-lucide-code-xml" />
     <p class="mb-[15px] flex items-center gap-[9px] text-[9px] leading-normal font-bold tracking-[1.3px] text-[#d2d8dc] sm:text-[11px] sm:tracking-[1.8px] [&>span]:pr-0.5 [&>span]:text-[17px] [&>span]:tracking-[-2px] [&>span]:text-accent [&>span]:italic">
       ERROR {{ props.error.statusCode }}

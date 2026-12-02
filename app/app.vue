@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const demo = useRuntimeConfig().public.demo
 useHead({
   htmlAttrs: { class: 'scheme-dark scroll-smooth scroll-pt-[100px] bg-page motion-reduce:scroll-auto' },
   bodyAttrs: {
@@ -11,6 +12,7 @@ useHead({
 
 <template>
   <UApp>
+    <DemoBanner v-if="demo" />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
